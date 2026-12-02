@@ -28,3 +28,36 @@ yang terus berganti dan tidak memberikan kepastian.
 
 untuk tester QA sendiri kelompok sudah menemukan seorang yang sudah pernah bekerja di bagian QA. untuk sesi wawancara atau diskusi akan dilanjutkan
 apabila sudah menemukan mitra yang tepat dan dapat memberikan source kode kepada kelompok
+
+minggu ke 5: objek pengujian baru website SKY HOUSE dan pelaksanaan testing
+Pada minggu kelima, kelompok memperoleh source code website SKY HOUSE, yaitu landing page penyewaan unit
+apartemen Sky House BSD (HTML, CSS, JavaScript, Bootstrap). Karena source code tersedia lengkap, pengujian
+black box maupun white box dapat dilakukan. Website SKY HOUSE dipakai sebagai objek pengujian
+pengganti mitra sebelumnya yang tidak bersedia memberikan source code.
+
+Kegiatan yang dilakukan pada minggu ini:
+1. Menentukan dasar pengujian. Kelompok memakai ISO/IEC 25002:2024 sebagai kerangka model kualitas,
+   yang diturunkan ke model kualitas produk ISO/IEC 25010. Konteks penggunaan ditetapkan (calon penyewa,
+   akses lewat HP), lalu karakteristik diprioritaskan: functional suitability, performance efficiency,
+   dan interaction capability prioritas tinggi.
+2. Menyusun test plan dan 35 test case dengan teknik sesuai modul pertemuan 1-13: use case testing,
+   state transition (burger menu dan carousel), boundary value analysis lebar layar 480/481 dan
+   768/769 px (gray box dari breakpoint CSS), error guessing, serta white box branch coverage pada
+   script burger menu (100%).
+3. Menjalankan automation testing memakai pytest + Playwright di Google Chrome. Hasil baseline
+   (versi asli): 42 dari 50 test PASS (84%). Ditemukan 8 bug: typo menu "Facilites", 5 gambar tanpa
+   alt, tag </div> berlebih, gambar format AVIF, nama folder gambar mengandung spasi, aturan CSS
+   ganda, gambar lebih dari 300 KB, dan waktu muat 8,1 detik pada jaringan Slow 4G (target 5 detik).
+4. Memperbaiki kedelapan bug, lalu menjalankan regression testing (retest all). Hasilnya 50 dari
+   50 test PASS (100%) dan tidak ada regresi.
+5. Melakukan pengujian performa. Waktu muat turun dari 8.125 ms menjadi 3.907 ms, dan bobot halaman
+   turun dari 1,67 MB menjadi 0,79 MB setelah optimasi gambar dan lazy loading.
+6. Menuliskan seluruh hasil pengujian ke file LAPORAN TESTING, disusun per pertemuan 1 sampai 13.
+
+Kendala: komputer uji tidak terhubung internet sehingga Bootstrap CDN diganti salinan lokal, dan
+pengujian hanya dilakukan di Google Chrome. Fitur backend (login, booking, upload bukti bayar) yang
+disebut di README tidak ada di source code yang diterima sehingga tidak diuji.
+
+Rencana selanjutnya: melaksanakan UAT bersama pemilik/calon penyewa, uji lintas browser (Firefox dan
+Safari), load test dengan JMeter setelah website di-hosting, serta melanjutkan sesi diskusi dengan
+tester QA yang sudah ditemukan sebelumnya.
