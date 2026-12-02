@@ -1,1 +1,291 @@
+LAPORAN TESTING DAN QA PERANGKAT LUNAK
+KELOMPOK 6 - WEBSITE SKY HOUSE (APARTEMEN SKY HOUSE BSD)
+Mata kuliah : Testing dan QA Perangkat Lunak - Teknik Informatika, Universitas Pamulang
+Cakupan     : Pertemuan 1 sampai Pertemuan 13 (Pengujian Performa)
 
+==========================================================================================
+A. IDENTITAS OBJEK UJI
+==========================================================================================
+Nama website : SKY HOUSE - landing page sewa unit apartemen Sky House BSD
+Teknologi    : HTML, CSS, JavaScript, Bootstrap 5.0.2 (CDN)
+Isi source   : index.html, css/home.css, folder image/ (kode diperoleh lengkap)
+Fitur        : 1) menu navigasi Home, Rooms, Facilities, Contact Us (+ burger menu di HP)
+               2) carousel 4 gambar
+               3) galeri 11 foto kondisi unit
+               4) tombol "BOOKING NOW via WhatsApp" dan tombol WhatsApp melayang
+                  ke wa.me/6285779879785 dengan pesan otomatis
+               5) informasi alamat, nomor telepon, dan media sosial
+Catatan      : README di source code menyebut fitur login, booking per tanggal, CRUD admin,
+               dan upload bukti bayar QRIS, tetapi file PHP/SQL-nya tidak ada di source
+               code yang diterima. Fitur tersebut tidak diuji.
+Versi diuji  : v1.0 = kode asli, v1.1 = kode setelah perbaikan bug hasil pengujian
+
+==========================================================================================
+B. ACUAN PENGUJIAN
+==========================================================================================
+1. ISO/IEC 25002:2024 - kerangka model kualitas (quality model framework).
+   Standar ini tidak berisi daftar karakteristik, tetapi mengatur cara memilih dan
+   menerapkan model kualitas. Ketentuan yang dipakai:
+   - Klausul 7.2 : model kualitas produk mengacu ke ISO/IEC 25010, quality-in-use ke
+                   ISO/IEC 25019; konteks penggunaan harus ditetapkan.
+   - Klausul 7.4 : untuk antarmuka pengguna, performance efficiency dan interaction
+                   capability diprioritaskan.
+   - Klausul 7.1 : penyesuaian model hanya di tingkat sub-karakteristik dan harus
+                   didokumentasikan; harus ada keterlacakan (traceability)
+                   karakteristik -> sub-karakteristik -> ukuran -> test case.
+2. ISO/IEC 25010 - model kualitas produk (karakteristik yang diuji).
+3. Modul Testing dan QA Perangkat Lunak Pertemuan 1-13 (teknik dan jenis pengujian).
+
+Konteks penggunaan (ISO/IEC 25002 klausul 7.2):
+- Users            : calon penyewa unit apartemen dan admin/pemilik Sky House
+- Goals            : melihat kondisi unit dan fasilitas, lalu menghubungi admin untuk booking
+- User environment : sebagian besar lewat HP dengan koneksi seluler
+- System context   : web statis + Bootstrap dari CDN; booking diteruskan ke WhatsApp
+
+Model kualitas yang disesuaikan (ISO/IEC 25010):
+| Karakteristik          | Prioritas | Target / ukuran                                          |
+|------------------------|-----------|----------------------------------------------------------|
+| Functional suitability | Tinggi    | 100% fungsi utama berjalan benar                         |
+| Performance efficiency | Tinggi    | load <= 5.000 ms dan bobot awal <= 1,5 MB (Slow 4G);     |
+|                        |           | tiap gambar <= 300 KB                                    |
+| Interaction capability | Tinggi    | semua gambar punya alt, label benar, area sentuh >= 44px |
+| Reliability            | Sedang    | 0 error JS, struktur HTML valid, tahan saat CDN gagal    |
+| Compatibility          | Sedang    | format gambar didukung luas, meta viewport ada           |
+| Flexibility            | Sedang    | tampilan benar di lebar 375-1280 px, path aset aman      |
+| Security               | Sedang    | link aman (noopener), SRI pada aset CDN                  |
+| Maintainability        | Rendah    | tidak ada aturan CSS ganda                               |
+| Safety                 | Rendah    | tidak diuji: web informasi tanpa risiko fisik            |
+
+==========================================================================================
+C. PELAKSANAAN PER PERTEMUAN
+==========================================================================================
+
+PERTEMUAN 1 - PENGANTAR TESTING DAN QA
+Testing dilakukan untuk menemukan cacat pada website, sedangkan QA memastikan proses
+pengujian mengikuti standar (ISO/IEC 25002 dan 25010) dan terdokumentasi. Pengujian
+dilakukan dengan dua cara:
+- Manual : pemeriksaan tampilan, membaca source code, menyusun skenario uji.
+- Otomatis : skrip pytest + Playwright yang menjalankan Google Chrome (lihat Pertemuan 10).
+
+PERTEMUAN 2 - TAHAPAN TESTING DAN QA
+1. Perencanaan
+   - Tujuan       : memverifikasi fungsi website dan mengukur kualitas non-fungsional.
+   - Ruang lingkup: seluruh fitur pada bagian A; backend PHP di luar lingkup.
+   - Sumber daya  : Python 3.13, pytest 9.1.1, Playwright 1.63.0,
+                    Google Chrome for Testing 158 (headless), server lokal Python.
+   - Viewport     : desktop 1280x800, mobile 375x812, variasi 480/481/768/769 px.
+2. Desain : 35 test case, 50 eksekusi (beberapa test case memakai beberapa data uji).
+3. Pelaksanaan : run baseline pada v1.0, perbaikan bug, run regresi pada v1.1.
+4. Pelaporan : hasil per test case, daftar bug, perbandingan sebelum dan sesudah.
+Catatan lingkungan: komputer uji tidak terhubung internet, sehingga Bootstrap dari CDN
+diganti salinan lokal (Bootstrap 5.3.2) dan link wa.me diganti halaman tiruan. Karena
+versi Bootstrap berbeda, atribut integrity (SRI) tag Bootstrap dilepas hanya saat halaman
+dikirim ke browser uji. File index.html tidak diubah untuk keperluan ini.
+
+PERTEMUAN 3 - WHITE BOX TESTING
+Objek white box: script JavaScript burger menu di akhir index.html.
+  btn.click      -> setOpen(!menu.classList.contains('open'))   (buka/tutup)
+  menu.click     -> D1: if (e.target.tagName === 'A') setOpen(false)
+  document.click -> D2: if (!menu.contains(e.target)) setOpen(false)
+| Cabang             | Kondisi                         | Diuji oleh                     | Hasil |
+|--------------------|---------------------------------|--------------------------------|-------|
+| D1 = True          | klik link di dalam menu         | TC-UI04                        | PASS  |
+| D1 = False         | klik area menu yang bukan link  | uji cabang tambahan (ad hoc)   | PASS  |
+| D2 = True          | klik di luar menu               | TC-UI05                        | PASS  |
+| D2 = False         | klik di dalam menu              | TC-UI04                        | PASS  |
+- Statement coverage : 100% (semua baris script dieksekusi)
+- Branch coverage    : 4 dari 4 cabang = 100%
+Uji D1 = False dijalankan sekali di luar suite utama: menu dibuka, lalu area padding
+<ul> diklik. Hasilnya menu tetap terbuka, baik di v1.0 maupun v1.1.
+Kode juga ditinjau (code review), dan dari situ ditemukan </div> berlebih (BUG-03) serta
+aturan CSS ganda (BUG-06).
+
+PERTEMUAN 4 - BLACK BOX DAN GRAY BOX TESTING
+1. Equivalence Partitioning: website tidak memiliki form input, sehingga teknik ini hanya
+   dipakai untuk membagi lebar layar menjadi partisi HP (<= 480), tablet (481-768), dan
+   desktop (>= 769).
+2. Boundary Value Analysis (gray box: nilai batas diambil dari breakpoint di CSS,
+   yaitu max-width 480px dan 768px):
+   | Lebar   | Kolom galeri (harapan) | Burger menu | Hasil v1.0 | Hasil v1.1 |
+   |---------|------------------------|-------------|------------|------------|
+   | 375 px  | 1                      | tampil      | PASS       | PASS       |
+   | 480 px  | 1                      | tampil      | PASS       | PASS       |
+   | 481 px  | 2                      | tampil      | PASS       | PASS       |
+   | 768 px  | 2                      | tampil      | PASS       | PASS       |
+   | 769 px  | >= 3                   | tersembunyi | PASS       | PASS       |
+   | 1280 px | >= 4                   | tersembunyi | PASS       | PASS       |
+   Di keenam lebar tersebut juga dicek tidak ada scroll horizontal: semua PASS.
+3. State Transition Testing - burger menu (mobile 375 px):
+   | State awal | Event               | State akhir                | TC      | Hasil |
+   |------------|---------------------|----------------------------|---------|-------|
+   | (dimuat)   | -                   | Tertutup                   | TC-UI01 | PASS  |
+   | Tertutup   | klik burger         | Terbuka (aria-expanded)    | TC-UI02 | PASS  |
+   | Terbuka    | klik burger         | Tertutup                   | TC-UI03 | PASS  |
+   | Terbuka    | klik link menu      | Tertutup + pindah section  | TC-UI04 | PASS  |
+   | Terbuka    | klik di luar menu   | Tertutup                   | TC-UI05 | PASS  |
+   State transition carousel: slide 1 -> 2 -> 3 -> 4 -> 1 (TC-F08): PASS.
+4. Use Case Testing: "calon penyewa membuka web -> melihat galeri -> klik Booking ->
+   WhatsApp terbuka ke nomor admin dengan pesan otomatis" (TC-F01 s.d. TC-F07): PASS.
+5. Error Guessing: CDN mati (TC-R03), nomor kontak berbeda dengan nomor WhatsApp (TC-F06),
+   error JavaScript (TC-F09): semua PASS.
+
+PERTEMUAN 5 - UNIT TESTING
+Website tidak memiliki modul backend. Unit terkecil yang bisa diuji adalah fungsi
+JavaScript setOpen(open), yang mengatur class "open" dan atribut aria-expanded. Fungsi ini
+diuji lewat event di browser (TC-UI02 dan TC-UI03): setOpen(true) dan setOpen(false)
+menghasilkan state yang benar (PASS). Unit test berbasis framework untuk PHP belum bisa
+dilakukan karena source backend tidak tersedia.
+
+PERTEMUAN 6 - INTEGRATION TESTING
+Integrasi yang diuji (pendekatan bottom-up: komponen halaman dulu, lalu layanan luar):
+| Integrasi                           | Test case | Hasil                                        |
+|-------------------------------------|-----------|----------------------------------------------|
+| HTML + CSS (layout responsif)       | TC-UI06/07| PASS                                         |
+| HTML + Bootstrap JS (carousel)      | TC-F08    | PASS                                         |
+| Website -> WhatsApp (wa.me)         | TC-F03/F04| PASS (tab baru terbuka ke nomor yang benar)  |
+| Website saat Bootstrap CDN gagal    | TC-R03    | PASS: konten dan tombol WA tetap berfungsi,  |
+|                                     |           | tetapi gambar carousel menimpa section lain  |
+
+PERTEMUAN 7 - PENGUJIAN FUNGSIONAL DAN NON-FUNGSIONAL
+Daftar test case dan hasil (v1.0 = baseline, v1.1 = setelah perbaikan):
+| ID      | Skenario                                        | ISO/IEC 25010          | v1.0 | v1.1 |
+|---------|-------------------------------------------------|------------------------|------|------|
+| TC-F01  | Halaman utama termuat (judul SKY HOUSE)         | Functional suitability | PASS | PASS |
+| TC-F02  | Menu navigasi ke 4 section (4 data uji)         | Functional suitability | PASS | PASS |
+| TC-F03  | Tombol Booking: nomor dan pesan WA benar        | Functional suitability | PASS | PASS |
+| TC-F04  | Klik Booking membuka WhatsApp di tab baru       | Functional suitability | PASS | PASS |
+| TC-F05  | Tombol WA melayang tetap terlihat saat scroll   | Functional suitability | PASS | PASS |
+| TC-F06  | Nomor kontak sama dengan nomor WhatsApp         | Functional suitability | PASS | PASS |
+| TC-F07  | 11 foto galeri tampil semua                     | Functional suitability | PASS | PASS |
+| TC-F08  | Carousel berganti slide, gambar termuat         | Functional suitability | PASS | PASS |
+| TC-F09  | Tidak ada error JavaScript                      | Reliability            | PASS | PASS |
+| TC-UI01-05 | Transisi state burger menu                   | Interaction capability | PASS | PASS |
+| TC-UI06 | Tata letak pada nilai batas (6 data uji)        | Flexibility            | PASS | PASS |
+| TC-UI07 | Tanpa scroll horizontal (6 data uji)            | Flexibility            | PASS | PASS |
+| TC-IC01 | Semua gambar punya teks alternatif (alt)        | Interaction capability | FAIL | PASS |
+| TC-IC02 | Ejaan label menu benar                          | Interaction capability | FAIL | PASS |
+| TC-IC03 | Burger menu aksesibel (aria-label/controls)     | Interaction capability | PASS | PASS |
+| TC-IC04 | Area sentuh >= 44 px (3 data uji)               | Interaction capability | PASS | PASS |
+| TC-IC05 | Tampilan mobile lengkap                         | Interaction capability | PASS | PASS |
+| TC-P01  | Waktu muat dan bobot halaman (Slow 4G)          | Performance efficiency | FAIL | PASS |
+| TC-P02  | Ukuran tiap gambar <= 300 KB                    | Performance efficiency | FAIL | PASS |
+| TC-P03  | Galeri memakai lazy loading                     | Performance efficiency | PASS | PASS |
+| TC-R01  | Struktur HTML valid (tag seimbang)              | Reliability            | FAIL | PASS |
+| TC-R02  | Semua aset lokal tersedia                       | Reliability            | PASS | PASS |
+| TC-R03  | Konten tetap tampil saat CDN gagal              | Reliability            | PASS | PASS |
+| TC-C01  | Format gambar didukung luas                     | Compatibility          | FAIL | PASS |
+| TC-C02  | Meta viewport dan charset                       | Compatibility          | PASS | PASS |
+| TC-S01  | Link tab baru memakai noopener                  | Security               | PASS | PASS |
+| TC-S02  | Aset CDN memakai SRI                            | Security               | PASS | PASS |
+| TC-S03  | Tidak ada URL http:// tidak aman                | Security               | PASS | PASS |
+| TC-S04  | Tidak ada form / handler inline                 | Security               | PASS | PASS |
+| TC-FX01 | Path aset tanpa spasi                           | Flexibility            | FAIL | PASS |
+| TC-M01  | Tidak ada selector CSS ganda                    | Maintainability        | FAIL | PASS |
+Fungsional: semua fungsi utama sudah benar sejak v1.0.
+Non-fungsional: seluruh 8 kegagalan ada di aspek non-fungsional.
+
+PERTEMUAN 8 - SYSTEM TESTING
+Seluruh test case dijalankan terhadap website utuh di browser (end-to-end), termasuk:
+- Usability     : alt gambar, ejaan, area sentuh, aksesibilitas burger menu.
+- Compatibility : format gambar, meta tag, berbagai lebar layar.
+- Load          : waktu muat pada jaringan lambat (lihat Pertemuan 13).
+Keterbatasan: hanya Google Chrome yang tersedia; uji di Firefox dan Safari/iPhone
+dianjurkan secara manual.
+
+PERTEMUAN 9 - USER ACCEPTANCE TESTING (UAT)
+UAT belum dilaksanakan; harus dilakukan langsung oleh pemilik atau calon penyewa.
+Lembar UAT yang disiapkan:
+| No | Skenario penerimaan                           | Kriteria diterima                 | Ya/Tidak |
+|----|-----------------------------------------------|-----------------------------------|----------|
+| 1  | Membuka web dari HP, paham ini Sky House      | paham dalam < 10 detik            |          |
+| 2  | Melihat foto kondisi unit                     | foto jelas dan sesuai unit        |          |
+| 3  | Melihat fasilitas                             | sesuai kenyataan                  |          |
+| 4  | Menghubungi admin untuk booking               | WA terbuka dengan pesan otomatis  |          |
+| 5  | Menemukan alamat dan media sosial             | lengkap dan benar                 |          |
+| 6  | Kepuasan keseluruhan                          | skor >= 4 dari 5                  |          |
+Penguji: ............  Tanggal: ............  Keputusan: Diterima / Dengan catatan / Ditolak
+
+PERTEMUAN 10 - AUTOMATION TESTING
+- Framework : pytest 9.1.1 + Playwright 1.63.0 (Python 3.13)
+- Browser   : Google Chrome for Testing 158, mode headless
+- Server    : http.server Python di 127.0.0.1, port acak
+- Bukti     : screenshot otomatis tiap test penting dan setiap test yang gagal,
+              junit.xml, log pytest, dan report HTML per run
+- Eksekusi  : 50 test per run dalam sekitar 40 detik
+| Run                | Versi | Total | PASS | FAIL | Pass rate | Waktu    |
+|--------------------|-------|-------|------|------|-----------|----------|
+| v1.0-baseline      | v1.0  | 50    | 42   | 8    | 84,0%     | 43,6 dtk |
+| v1.1-regression    | v1.1  | 50    | 50   | 0    | 100,0%    | 38,5 dtk |
+
+Temuan bug dari run baseline dan perbaikannya:
+| ID     | Temuan (v1.0)                                     | Test case | Perbaikan (v1.1)                         |
+|--------|---------------------------------------------------|-----------|------------------------------------------|
+| BUG-01 | Typo menu "Facilites"                             | TC-IC02   | diganti "Facilities"                     |
+| BUG-02 | 5 gambar tanpa alt (4 carousel + ornamen SVG)     | TC-IC01   | alt deskriptif ditambahkan               |
+| BUG-03 | </div> berlebih di baris 463                      | TC-R01    | tag berlebih dihapus                     |
+| BUG-04 | Gambar 2.avif tidak didukung browser lama         | TC-C01    | dikonversi ke 2.jpg                      |
+| BUG-05 | Folder "room sky house" mengandung spasi          | TC-FX01   | diganti "room-sky-house"                 |
+| BUG-06 | Aturan CSS #secondsection ditulis dua kali        | TC-M01    | digabung jadi satu                       |
+| BUG-07 | hotel3.jpg 351 KB (> 300 KB)                      | TC-P02    | dikompres jadi 189 KB                    |
+| BUG-08 | Load 8.125 ms dan bobot 1,67 MB (Slow 4G)         | TC-P01    | optimasi gambar + lazy load slide 2-4    |
+
+PERTEMUAN 11 - REGRESSION TESTING
+Jenis: Retest All / Complete Regression Testing. Setelah 8 bug diperbaiki, seluruh 50
+test dijalankan ulang pada v1.1, lalu hasilnya dibandingkan dengan baseline v1.0.
+| Kategori                    | Jumlah |
+|-----------------------------|--------|
+| Diperbaiki (FAIL -> PASS)   | 8      |
+| Stabil (PASS -> PASS)       | 42     |
+| Regresi (PASS -> FAIL)      | 0      |
+| Masih gagal (FAIL -> FAIL)  | 0      |
+Kesimpulan: LULUS, tidak ada regresi.
+Catatan pelaksanaan:
+1. Karena perbaikan BUG-08 menambahkan lazy loading pada carousel, TC-F08 diperketat
+   (uji berbasis risiko): gambar setiap slide wajib termuat setelah tampil. Hasil: PASS.
+2. Pada percobaan pertama, skrip TC-P01 memblokir semua CDN sehingga keempat slide
+   carousel ikut terunduh, dan kondisi ini tidak sama dengan pengunjung sungguhan. Skrip
+   diperbaiki, lalu baseline v1.0 dijalankan ulang dengan skrip yang sama agar
+   perbandingan adil. Target performa tidak diubah.
+
+PERTEMUAN 12 - API TESTING
+Tidak berlaku: website SKY HOUSE tidak memiliki API sendiri. Satu-satunya pemanggilan ke
+layanan luar adalah deep link wa.me. Link ini diverifikasi pada level URL di TC-F03 dan
+TC-F04 (skema https, host wa.me, nomor 6285779879785, parameter text berisi pesan
+booking). API testing (misalnya dengan Postman) baru berlaku jika backend PHP tersedia.
+
+PERTEMUAN 13 - PENGUJIAN PERFORMA
+Metode : pengukuran response time sisi klien dengan throttling jaringan melalui Chrome
+         DevTools Protocol, profil "Slow 4G" (latensi 150 ms, unduh 1,6 Mbps),
+         viewport mobile 375 px, cache dimatikan.
+Metrik : DOMContentLoaded, event load, total byte aset situs, jumlah request.
+Target : load <= 5.000 ms dan bobot <= 1,5 MB; tiap gambar <= 300 KB.
+| Metrik               | v1.0 (baseline)  | v1.1 (regresi) | Perubahan     |
+|----------------------|------------------|----------------|---------------|
+| Event load           | 8.125 ms         | 3.907 ms       | -51,9%        |
+| DOMContentLoaded     | 506 ms           | 503 ms         | tetap         |
+| Bobot aset situs     | 1.669.308 byte   | 785.329 byte   | -53,0%        |
+| Jumlah request       | 17               | 15             | -2            |
+| Gambar terbesar      | hotel3.jpg 351 KB| hotel3.jpg 189 KB |            |
+| Status TC-P01        | FAIL             | PASS           |               |
+Analisis bottleneck (v1.0): waktu muat ditentukan oleh total ukuran gambar (pada 1,6 Mbps,
+1 MB butuh sekitar 5 detik). Penyebabnya gambar beresolusi besar (hingga 2200 px) dan
+slide carousel 2-4 yang ikut diunduh walau belum tampil. Perbaikan: resize gambar galeri
+ke tinggi 800 px, kompresi progressive JPEG kualitas 78, dan loading="lazy" untuk slide
+carousel 2-4.
+Jenis pengujian performa lain:
+- Load / stress / spike / endurance test (JMeter): belum dilakukan karena website belum
+  di-hosting. Hasil uji pada server lokal tidak mencerminkan kemampuan server hosting.
+  Disarankan dijalankan setelah website online.
+- Volume test: tidak berlaku (tidak ada basis data).
+
+==========================================================================================
+D. KESIMPULAN
+==========================================================================================
+1. Semua fungsi utama website SKY HOUSE (navigasi, carousel, galeri, booking WhatsApp)
+   berjalan benar sejak versi awal.
+2. Ditemukan 8 bug non-fungsional pada aspek performa, interaksi, keandalan,
+   kompatibilitas, fleksibilitas, dan kemudahan perawatan. Semua sudah diperbaiki.
+3. Regression testing menunjukkan 0 regresi; pass rate naik dari 84,0% menjadi 100%.
+4. Waktu muat pada jaringan lambat turun dari 8,1 detik menjadi 3,9 detik.
+5. Masih perlu dilakukan: UAT oleh pemilik/calon penyewa, uji lintas browser
+   (Firefox/Safari), dan load test setelah website di-hosting.
