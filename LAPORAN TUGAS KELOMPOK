@@ -1,0 +1,75 @@
+minggu 1: visit ke mitra kholik rental car
+Pada tahap awal pelaksanaan proyek Quality Assurance (QA) website Kholik Rent Car, 
+saya bersama kelompok melakukan kunjungan langsung (visit) ke pihak mitra untuk memperkenalkan tujuan kegiatan serta meminta izin 
+pelaksanaan pengujian terhadap website yang digunakan. Berdasarkan hasil kunjungan dan komunikasi dengan pihak mitra, 
+kami memperoleh persetujuan untuk melaksanakan pengujian menggunakan metode Black Box Testing. 
+Pihak mitra juga memberikan izin kepada kelompok kami untuk mendokumentasikan dan mengunggah hasil pengujian tersebut ke dalam repositori
+GitHub sebagai bentuk dokumentasi proyek. Sementara itu, untuk pelaksanaan White Box Testing, pihak mitra menyampaikan bahwa informasi
+lebih lanjut mengenai akses dan pelaksanaannya akan diberikan pada minggu kedua. Dengan demikian, 
+kegiatan pengujian akan dilaksanakan secara bertahap sesuai dengan izin, arahan, dan ketentuan yang telah disepakati bersama pihak mitra.
+
+minggu ke 2: melakukan dokumentasi BlackBox
+Pada minggu kedua pelaksanaan proyek Quality Assurance (QA) website Kholik Rent Car, saya bersama kelompok mulai melaksanakan pengujian
+menggunakan metode *Black Box Testing* dengan melakukan pemeriksaan terhadap seluruh fitur yang tersedia pada website. 
+Pengujian dilakukan dengan mencoba setiap fungsi dan menu untuk memastikan bahwa fitur dapat berjalan 
+sesuai dengan hasil yang diharapkan. Selama proses pengujian, kami juga mendokumentasikan setiap fitur melalui pengambilan screenshot 
+sebagai bukti pelaksanaan testing. Selanjutnya, kelompok membuat folder khusus bernama "Hasil Dokumentasi Testing" pada repositori GitHub
+untuk menyimpan dan mengorganisasi seluruh dokumentasi hasil pengujian. Screenshot dari setiap fitur yang telah diuji kemudian diunggah 
+ke dalam folder tersebut agar proses pengujian memiliki bukti dokumentasi yang terstruktur, mudah ditelusuri, dan dapat digunakan 
+sebagai bahan penyusunan laporan QA.
+
+minggu ke 3 dan ke 4: kelompok masih tahap mencari mitra. untuk mitra website Kholik Rent Car tidak ada respons sejak 2 minggu yang lalu.
+kelompok mulai menjcari mitra lain dan sudah dapat beberapa nama. masalah baru terlihat. ternyata semua mitra menolak untuk memberikan
+sourcew code. mitra menyebutkan "banya data sensitiv yang ada di sorce code seperti data pelanggan dan sebagainya. jadi jika ingin melakukan
+testing secara blackbox diperbolehkan, namun untuk whitebox sendiri kami tidak mengizinkan" begitu ucap kebanyakan owner website tersebut.
+pada saat ini minggu ke 4 ada 1 kandidat website yang bersedia memberikan source code namun masih meminta waktu untuk mendiskusikan ke atasan.
+pengerjaan terhenti karna belum ada mitra pasti. kelompok sudah mulai membuat dokumen namun harus mengulang-ulang kembali karna mitra
+yang terus berganti dan tidak memberikan kepastian.
+
+untuk tester QA sendiri kelompok sudah menemukan seorang yang sudah pernah bekerja di bagian QA. untuk sesi wawancara atau diskusi akan dilanjutkan
+apabila sudah menemukan mitra yang tepat dan dapat memberikan source kode kepada kelompok
+
+minggu ke 5: objek pengujian baru website SKY HOUSE dan pelaksanaan testing
+Pada minggu kelima, kelompok memperoleh source code website SKY HOUSE, yaitu landing page penyewaan unit
+apartemen Sky House BSD (HTML, CSS, JavaScript, Bootstrap). Karena source code tersedia lengkap, pengujian
+black box maupun white box dapat dilakukan. Website SKY HOUSE dipakai sebagai objek pengujian
+pengganti mitra sebelumnya yang tidak bersedia memberikan source code.
+
+Kegiatan yang dilakukan pada minggu ini:
+1. Menentukan dasar pengujian. Kelompok memakai ISO/IEC 25002:2024 sebagai kerangka model kualitas,
+   yang diturunkan ke model kualitas produk ISO/IEC 25010. Konteks penggunaan ditetapkan (calon penyewa,
+   akses lewat HP), lalu karakteristik diprioritaskan: functional suitability, performance efficiency,
+   dan interaction capability prioritas tinggi.
+2. Menyusun test plan dan 35 test case dengan teknik sesuai modul pertemuan 1-13: use case testing,
+   state transition (burger menu dan carousel), boundary value analysis lebar layar 480/481 dan
+   768/769 px (gray box dari breakpoint CSS), error guessing, serta white box branch coverage pada
+   script burger menu (100%).
+3. Menjalankan automation testing memakai pytest + Playwright di Google Chrome. Hasil baseline
+   (versi asli): 42 dari 50 test PASS (84%). Ditemukan 8 bug: typo menu "Facilites", 5 gambar tanpa
+   alt, tag </div> berlebih, gambar format AVIF, nama folder gambar mengandung spasi, aturan CSS
+   ganda, gambar lebih dari 300 KB, dan waktu muat 8,1 detik pada jaringan Slow 4G (target 5 detik).
+4. Memperbaiki kedelapan bug, lalu menjalankan regression testing (retest all). Hasilnya 50 dari
+   50 test PASS (100%) dan tidak ada regresi.
+5. Melakukan pengujian performa. Waktu muat turun dari 8.125 ms menjadi 3.907 ms, dan bobot halaman
+   turun dari 1,67 MB menjadi 0,79 MB setelah optimasi gambar dan lazy loading.
+6. Menuliskan seluruh hasil pengujian ke file LAPORAN TESTING, disusun per pertemuan 1 sampai 13.
+
+Kendala: komputer uji tidak terhubung internet sehingga Bootstrap CDN diganti salinan lokal, dan
+pengujian hanya dilakukan di Google Chrome. Fitur backend (login, booking, upload bukti bayar) yang
+disebut di README tidak ada di source code yang diterima sehingga tidak diuji.
+
+Rencana selanjutnya: melaksanakan UAT bersama pemilik/calon penyewa, uji lintas browser (Firefox dan
+Safari), load test dengan JMeter setelah website di-hosting, serta melanjutkan sesi diskusi dengan
+tester QA yang sudah ditemukan sebelumnya.Progres Minggu ke-6: Evaluasi dan Pengujian Lanjutan Website SKY HOUSE
+Pada minggu keenam, kelompok melanjutkan pengujian website SKY HOUSE setelah seluruh 50 test case berhasil melewati pengujian regresi. Kegiatan difokuskan pada evaluasi hasil perbaikan dan persiapan pengujian lanjutan.
+
+Kegiatan yang dilakukan:
+1. Mengevaluasi hasil pengujian black box dan white box.
+2. Mempersiapkan pelaksanaan User Acceptance Testing (UAT).
+3. Merencanakan pengujian lintas browser Firefox dan Safari.
+4. Menyiapkan skenario load testing menggunakan JMeter.
+5. Melakukan diskusi dan evaluasi bersama tester QA.
+6. Melengkapi dokumentasi hasil pengujian.
+Kendala: Pengujian masih terbatas pada Google Chrome dan belum dapat dilakukan secara online karena website belum di-hosting.
+
+Rencana Selanjutnya: Melaksanakan UAT bersama calon pengguna, melakukan pengujian lintas browser, serta menguji performa website menggunakan JMeter setelah proses hosting selesai.
